@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Champion IA - V16 (Correction et Stabilité)</title>
+<head>
+    <title>Générateur de Champion IA - V16</title>
+    
+    <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/2/20/League_of_Legends_Logo_Icon.png">
+    
+    <link rel="apple-touch-icon" href="https://upload.wikimedia.org/wikipedia/commons/2/20/League_of_Legends_Logo_Icon.png">
+    
+    <style>
+        /* ... vos styles ... */
+    </style>
+</head>
+    <style>
+        /* Styles conservés */
+        body {
+            background-color: #091428;
+            color: #C8AA6E;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        
+        .container {
+            border: 2px solid #C8AA6E;
+            padding: 40px;
+            border-radius: 10px;
+            background: radial-gradient(circle, #0A323C 0%, #091428 100%);
+            box-shadow: 0 0 20px #C8AA6E;
+            max-width: 800px;
+            width: 90%;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #C8AA6E;
+            padding-bottom: 10px;
+        }
+
+        .result-box {
+            background-color: rgba(0, 0, 0, 0.4);
+            margin: 10px 0;
+            padding: 15px;
+            border-left: 4px solid #0AC8B9;
+            text-align: left;
+            font-size: 1.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 30px;
+            opacity: 0.5;
+            transition: all 0.5s ease;
+        }
+        
+        #box-relation { 
+            border-left: 4px solid #FF5733; 
+        }
+
+        .result-box.active {
+            opacity: 1;
+            background-color: rgba(10, 200, 185, 0.1);
+            border-left: 4px solid #C8AA6E;
+            transform: scale(1.02);
+        }
+        
+        #box-relation.active {
+            background-color: rgba(255, 87, 51, 0.1); 
+            border-left: 4px solid #C8AA6E;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #F0E6D2;
+        }
+
+        .value {
+            color: #0AC8B9;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 1.1em;
+        }
+
+        .kit-section {
+            margin-top: 40px;
+            padding: 20px;
+            border: 1px dashed #C8AA6E;
+            text-align: left;
+            opacity: 0; /* Commence caché */
+            transition: opacity 1s;
+        }
+
+        .kit-section h2 {
+            color: #F0E6D2;
+            text-align: center;
+            border-bottom: 1px solid #C8AA6E;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .ability {
+            margin-bottom: 15px;
+        }
+        
+        .ability-name {
+            font-weight: bold;
+            color: #E6B56F;
+        }
+        
+        .ult-voiceline {
+            margin-top: 15px;
+            font-style: italic;
+            color: #FF4500;
+            text-align: center;
+            border-top: 1px dotted #555;
+            padding-top: 10px;
+        }
+        
+        /* Styles pour les boutons */
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px; /* Espace entre les boutons */
+        }
+        
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background-color: #1E2328;
+            color: #C8AA6E;
+            border: 2px solid #C8AA6E;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #C8AA6E;
+            color: #091428;
+            box-shadow: 0 0 15px #C8AA6E;
+        }
+        
+        button:disabled {
+            background-color: #333;
+            border-color: #555;
+            color: #777;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        #copyBtn {
+            background-color: #0AC8B9;
+            color: #1E2328;
+            border-color: #0AC8B9;
+            opacity: 0.5;
+        }
+
+        #copyBtn:hover:not(:disabled) {
+            background-color: #069c90;
+            color: white;
+            box-shadow: 0 0 15px #0AC8B9;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Conception de Champion IA (Aléatoire)</h1>
+    
+    <div class="result-box" id="box-name">
+        <span class="label">👤 Nom du Champion :</span>
+        <span class="value" id="champ-name"></span>
+    </div>
+
+    <div class="result-box" id="box-relation">
+        <span class="label">❤️ Relation :</span>
+        <span class="value" id="relation"></span>
+    </div>
+    
+    <div class="result-box" id="box-origin">
+        <span class="label">📍 Origine :</span>
+        <span class="value" id="origin"></span>
+    </div>
+    <div class="result-box" id="box-height">
+        <span class="label">📏 Taille :</span>
+        <span class="value" id="height"></span>
+    </div>
+    <div class="result-box" id="box-power">
+        <span class="label">✨ Pouvoirs :</span>
+        <span class="value" id="power"></span>
+    </div>
+    <div class="result-box" id="box-weapon">
+        <span class="label">⚔️ Arme :</span>
+        <span class="value" id="weapon"></span>
+    </div>
+    <div class="result-box" id="box-role">
+        <span class="label">🛡️ Rôle :</span>
+        <span class="value" id="role"></span>
+    </div>
+    <div class="result-box" id="box-type">
+        <span class="label">🎯 Type d'attaque :</span>
+        <span class="value" id="type"></span>
+    </div>
+    <div class="result-box" id="box-feature">
+        <span class="label">⭐ Caractéristique :</span>
+        <span class="value" id="feature"></span>
+    </div>
+
+    <div class="kit-section" id="kit-display">
+        <h2>Kit de Sorts (Capacités)</h2>
+        <div id="passive-ability" class="ability"></div>
+        <div id="q-ability" class="ability"></div>
+        <div id="w-ability" class="ability"></div>
+        <div id="e-ability" class="ability"></div>
+        <div id="r-ability" class="ability"></div>
+    </div>
+
+    <div class="button-group">
+        <button id="spinBtn">Lancer la Conception IA</button>
+        <button id="copyBtn" disabled>📋 Copier le Champion</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // --- DONNÉES DE BASE (Aléatoires) ---
+        const origins = ["Demacia", "Noxus", "Ionia", "Piltover", "Zaun", "Freljord", "Shurima", "Îles Obscures", "Bilgewater", "Targon", "Le Néant", "Ixtal", "Bandle City", "Runeterra (Nomade)"];
+        const powers = ["Magie Élémentaire", "Technologie Hextech", "Magie du Sang", "Énergie Cosmique", "Magie des Ombres", "Force Physique Pure", "Magie du Vide", "Chimie (Chemtech)", "Esprits Ancestraux", "Manipulation du Temps", "Musique Mortelle"];
+        const roles = ["Toplane", "Jungle", "Midlane", "ADC (Bot)", "Support"];
+        const types = ["Mêlée", "Distance", "Hybride (Change de forme)"];
+        const features = ["Tank", "Assassin", "Mage Burst", "Mage Battle", "Tireur DPS", "Enchanteur", "Combattant Dueliste", "Split-pusher"];
+        
+        const weapons = [
+            "Épée Géante", "Hache de guerre", "Arc de précision", "Marteau lourd",
+            "Doubles Pistolets", "Bâton Ancestral", "Lance",
+            "Lanterne mystique", "Ancre de bateau", "Cartes à jouer", "Bouclier Miroir",
+            "Chaînes spectrales", "Gants Hextech", "Fiole de poison",
+            "Une fourchette géante", "Une cuillère en bois", "Un panneau de signalisation", 
+            "Un sandwich rassis", "Un poisson séché"
+        ];
+        
+        const namePrefixes = ["Aeth", "Zyl", "Kael", "Lyra", "Rhor", "Val", "Shas", "Jor", "Nyx", "Orin"];
+        const nameSuffixes = ["ios", "os", "ina", "us", "eth", "a", "an", "ix", "um", "on"];
+        const adjectives = ["le Temporel", "l'Indomptable", "le Colosse", "le Poing de Fer", "l'Insoumis", "le Fléau", "l'Érudit", "le Fantôme", "la Lame", "l'Émeraude", "le Gardien"];
+        
+        const championList = ["Lux", "Darius", "Yasuo", "Jinx", "Lee Sin", "Thresh", "Zed", "Ahri", "Garen", "Ashe", "Ekko", "Vi", "Caitlyn", "K'Sante", "Mordekaiser", "Sona"];
+        const relations = ["Frère/Sœur de", "Père de", "Mère de", "Oncle/Tante de", "Ami(e) de", "Ennemi(e) juré(e) de", "Meilleur(e) Ami(e) de (BFF) de", "Patron(ne) de"];
+
+        const heightCategories = [
+            { type: "Minuscule", min: 0.7, max: 1.1 },
+            { type: "Humain Moyen", min: 1.61, max: 1.80 },
+            { type: "Humain Grand", min: 1.81, max: 2.10 },
+            { type: "Renforcé / Créature", min: 2.11, max: 3.50 },
+            { type: "Monstre", min: 4.0, max: 10.0 },
+        ];
+        
+        // --- COMPOSANTS DE L'IA ADAPTATIFS (KIT DE SORT) ---
+        const passiveEffects = [
+            "Gagne des charges de $FEATURE$ : Chaque fois qu'il utilise une compétence, il cumule une charge qui est dépensée pour améliorer son auto-attaque suivante avec $POWER$ et $WEAPON$." ,
+            "Régénération de $ROLE$ : Après avoir éliminé un sbire ou monstre, il récupère $X_FLAT$% de ses PV manquants. Cet effet est doublé si $TYPE$ est la distance." ,
+            "Adaptation du $POWER$ : Augmente sa pénétration d'armure ou magique en fonction de sa cible, renforçant sa capacité de $FEATURE$." ,
+            "Précision de $WEAPON$ : Toutes les $Y_INT$ attaques de base réussies, $WEAPON$ applique un effet de ralentissement basé sur $FEATURE$."
+        ];
+        
+        const qEffects = [
+            { name: "Frappe de la Dédicace", desc: "Lance son $WEAPON$ imprégné de $POWER$ dans une ligne droite. Il inflige des dégâts $TYPE$ et ralentit la première cible touchée." },
+            { name: "Assaut de $POWER$", desc: "Canalise $POWER$ pour effectuer un dash rapide sur une courte distance. S'il touche un ennemi, il applique une marque. La marque est consommée par la prochaine auto-attaque pour infliger des dégâts bonus de $FEATURE$." },
+            { name: "Coup de Dégommage", desc: "Augmente sa portée d'attaque (ou fait une petite ruée si $TYPE$ est mêlée) pour un coup puissant qui applique un contrôle de foule court basé sur son rôle de $ROLE$." }
+        ];
+
+        const wEffects = [
+            { name: "Aura de $FEATURE$", desc: "Pendant les $X_FLOAT$ prochaines secondes, il réduit les dégâts subis et partage cette réduction avec le champion allié le plus proche (surtout s'il est $ROLE$). L'aura est visible comme une lueur de $POWER$." },
+            { name: "Bouclier de Volonté", desc: "Gagne un bouclier qui absorbe les dégâts. Si le bouclier est brisé par des dégâts $TYPE$, il libère une onde de choc magique qui ralentit les ennemis." },
+            { name: "Forme de $POWER$", desc: "Passe en position défensive en utilisant $POWER$. Augmente massivement sa régénération de PV pendant une courte durée. Peut être interrompu par le contrôle de foule." }
+        ];
+
+        const eEffects = [
+            { name: "Manœuvre de $ROLE$", desc: "Se rue en ligne droite (ou effectue un saut). S'il traverse un champion ennemi, il inflige des dégâts et applique une vulnérabilité aux attaques de $WEAPON$." },
+            { name: "Projection du $WEAPON$", desc: "Lance $WEAPON$ à l'endroit ciblé. Le $WEAPON$ revient vers lui après un délai. Les ennemis touchés deux fois sont brièvement étourdis par la puissance de $POWER$." },
+            { name: "Piétinement Tactique", desc: "Frappe le sol en cercle, infligeant des dégâts aux ennemis autour de lui et les réduisant au silence pendant une très courte durée, idéal pour son rôle de $FEATURE$." }
+        ];
+
+        const rVoicelines = [
+            "Le temps est une illusion ! Sauf ma $WEAPON$ !",
+            "Toute ma force, dans cette $WEAPON$ ! Pour la gloire de $POWER$ !",
+            "Le monde s'écroule sur vous! (Ultime de $FEATURE$)",
+            "Vous n'échapperez pas à mon $POWER$ !",
+            "Ce combat de $ROLE$ ne s'arrête que quand je le dis !"
+        ];
+
+
+        // --- FONCTIONS UTILITAIRES ---
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        function generateHeight() {
+            const rand = Math.random();
+            let category;
+            
+            if (rand < 0.30) category = heightCategories[1]; 
+            else if (rand < 0.60) category = heightCategories[2]; 
+            else if (rand < 0.85) category = heightCategories[3]; 
+            else if (rand < 0.95) category = heightCategories[0]; 
+            else category = heightCategories[4]; 
+
+            const preciseHeight = (Math.random() * (category.max - category.min) + category.min).toFixed(2);
+            return `${preciseHeight}m (${category.type})`;
+        }
+
+        function generateName(origin) {
+            const baseName = pick(namePrefixes) + pick(nameSuffixes);
+            const title = pick(adjectives);
+            return `${baseName} ${title} de ${origin}`;
+        }
+        
+        function generateRelation() {
+            const champion = pick(championList);
+            const relation = pick(relations);
+            return `${relation} ${champion}`;
+        }
+
+        function generateKit(char) {
+            
+            const subst = {
+                $POWER$: char.power.toLowerCase(),
+                $WEAPON$: char.weapon.toLowerCase(),
+                $ROLE$: char.role.toLowerCase(),
+                $FEATURE$: char.feature.toLowerCase(),
+                $TYPE$: char.type.toLowerCase(),
+                $X_FLOAT$: (Math.random() * 5 + 3).toFixed(1), 
+                $Y_INT$: Math.floor(Math.random() * 3) + 2, 
+                $X_FLAT$: Math.floor(Math.random() * 15) + 5
+            };
+            
+            const rAbility = {
+                name: "Explosion de Destinée (R)",
+                desc: `Canalise l'énergie de $POWER$ pendant 1.5s, puis frappe le sol avec $WEAPON$. Crée une zone de $FEATURE$ qui inflige des dégâts $TYPE$ continus et applique un effet de Peur ou de Stase sur les cibles à l'intérieur.`
+            };
+
+            const passive = pick(passiveEffects);
+            const q = pick(qEffects);
+            const w = pick(wEffects);
+            const e = pick(eEffects);
+            const ultVoiceline = pick(rVoicelines);
+            
+            function replaceAllPlaceholders(text) {
+                return text.replace(/\$(.+?)\$/g, (match, p1) => {
+                    const key = `$${p1.toUpperCase()}$`;
+                    return subst[key] !== undefined ? subst[key] : match; 
+                });
+            }
+
+            return {
+                passive: replaceAllPlaceholders(passive),
+                q: {name: replaceAllPlaceholders(q.name), desc: replaceAllPlaceholders(q.desc)},
+                w: {name: replaceAllPlaceholders(w.name), desc: replaceAllPlaceholders(w.desc)},
+                // CORRECTION : Utilisation de 'e.desc' au lieu de 'e.e'
+                e: {name: replaceAllPlaceholders(e.name), desc: replaceAllPlaceholders(e.desc)}, 
+                r: {name: replaceAllPlaceholders(rAbility.name), desc: replaceAllPlaceholders(rAbility.desc)},
+                ultVoiceline: replaceAllPlaceholders(ultVoiceline)
+            };
+        }
+
+        // --- FONCTION DE COPIE ---
+        async function copyChampionData() {
+            // ... (logique de copie inchangée, elle n'était pas la cause du crash) ...
+            const copyBtn = document.getElementById('copyBtn');
+            const originalText = copyBtn.innerText;
+            
+            try {
+                // Collecter les données de base
+                const name = document.getElementById('champ-name').innerText;
+                const relation = document.getElementById('relation').innerText;
+                const origin = document.getElementById('origin').innerText;
+                const height = document.getElementById('height').innerText;
+                const power = document.getElementById('power').innerText;
+                const weapon = document.getElementById('weapon').innerText;
+                const role = document.getElementById('role').innerText;
+                const type = document.getElementById('type').innerText;
+                const feature = document.getElementById('feature').innerText;
+
+                // Collecter les données du kit
+                const passiveText = document.getElementById('passive-ability').innerText;
+                const qText = document.getElementById('q-ability').innerText;
+                const wText = document.getElementById('w-ability').innerText;
+                const eText = document.getElementById('e-ability').innerText;
+                const rText = document.getElementById('r-ability').innerText;
+                const ultVoiceline = document.querySelector('.ult-voiceline').innerText;
+
+                // Formater le texte complet
+                const championText = 
+`--- Fiche Champion Généré ---
+Nom: ${name}
+Relation: ${relation}
+Origine: ${origin}
+Taille: ${height}
+Pouvoirs: ${power}
+Arme: ${weapon}
+Rôle: ${role}
+Type d'attaque: ${type}
+Caractéristique: ${feature}
+
+--- Kit de Sorts ---
+${passiveText}
+${qText}
+${wText}
+${eText}
+${rText}
+${ultVoiceline}
+-----------------------------`;
+
+                // Copier dans le presse-papiers
+                await navigator.clipboard.writeText(championText);
+
+                // Feedback utilisateur
+                copyBtn.innerText = "COPIÉ ! (Vérifiez votre presse-papiers)";
+                setTimeout(() => {
+                    copyBtn.innerText = originalText;
+                }, 2000);
+
+            } catch (err) {
+                console.error('Erreur de copie:', err);
+                // Gérer le cas où l'API du presse-papiers est bloquée en local
+                // Pour la V16, nous allons simplement afficher un message d'erreur clair
+                copyBtn.innerText = "ERREUR (Copie manuelle nécessaire)"; 
+                setTimeout(() => {
+                    copyBtn.innerText = originalText;
+                }, 3000);
+            }
+        }
+        
+        // --- FONCTION PRINCIPALE (Instantannée et stable) ---
+
+        function startSequence() {
+            const spinBtn = document.getElementById('spinBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const kitDisplay = document.getElementById('kit-display');
+            
+            try {
+                spinBtn.disabled = true;
+                copyBtn.disabled = true; 
+                spinBtn.innerText = "GÉNÉRATION INSTANTANÉE...";
+
+                // --- 1. GÉNERATION DES DONNÉES ---
+                const char = {
+                    origin: pick(origins),
+                    height: generateHeight(),
+                    power: pick(powers),
+                    weapon: pick(weapons),
+                    role: pick(roles),
+                    type: pick(types),
+                    feature: pick(features),
+                };
+                
+                const generatedName = generateName(char.origin);
+                const generatedRelation = generateRelation();
+                const lore = generateKit(char); 
+
+                // Définition de la séquence d'affichage des caractéristiques
+                const sequence = [
+                    { id: 'champ-name', val: generatedName, box: 'box-name' },
+                    { id: 'relation', val: generatedRelation, box: 'box-relation' },
+                    { id: 'origin', val: char.origin, box: 'box-origin' },
+                    { id: 'height', val: char.height, box: 'box-height' },
+                    { id: 'power', val: char.power, box: 'box-power' },
+                    { id: 'weapon', val: char.weapon, box: 'box-weapon' },
+                    { id: 'role', val: char.role, box: 'box-role' },
+                    { id: 'type', val: char.type, box: 'box-type' },
+                    { id: 'feature', val: char.feature, box: 'box-feature' }
+                ];
+                
+
+                // --- 2. RÉINITIALISATION ---
+                const allBoxes = document.querySelectorAll('.result-box');
+                allBoxes.forEach(box => {
+                    const valueEl = box.querySelector('.value');
+                    if (valueEl) valueEl.innerText = "";
+                    box.classList.remove('active');
+                });
+                kitDisplay.style.opacity = 0;
+                
+                // --- 3. AFFICHAGE IMMÉDIAT DES CARACTÉRISTIQUES ---
+                sequence.forEach(step => {
+                    const el = document.getElementById(step.id);
+                    const box = document.getElementById(step.box);
+                    
+                    if (el && box) {
+                        box.classList.add('active');
+                        el.innerText = step.val;
+                    }
+                });
+                
+                // --- 4. AFFICHAGE IMMÉDIAT DU KIT DE SORT ---
+                setTimeout(() => {
+                    document.getElementById('passive-ability').innerHTML = `<span class="ability-name">PASSIVE :</span> ${lore.passive}`;
+                    document.getElementById('q-ability').innerHTML = `<span class="ability-name">A : ${lore.q.name} :</span> ${lore.q.desc}`;
+                    document.getElementById('w-ability').innerHTML = `<span class="ability-name">Z : ${lore.w.name} :</span> ${lore.w.desc}`;
+                    document.getElementById('e-ability').innerHTML = `<span class="ability-name">E : ${lore.e.name} :</span> ${lore.e.desc}`;
+                    document.getElementById('r-ability').innerHTML = `<span class="ability-name">ULTIME (R) : ${lore.r.name} :</span> ${lore.r.desc}
+                        <div class="ult-voiceline">Voiceline de l'Ultime : « ${lore.ultVoiceline} »</div>`;
+
+                    kitDisplay.style.opacity = 1;
+
+                    // Rétablissement des boutons
+                    spinBtn.disabled = false;
+                    spinBtn.innerText = "Relancer la Conception IA";
+                    copyBtn.disabled = false;
+
+                }, 50); 
+
+            } catch (error) {
+                spinBtn.disabled = false;
+                copyBtn.disabled = true;
+                spinBtn.innerText = "Relancer la Conception IA (ERREUR)";
+                // Afficher l'erreur dans la console pour le débogage si l'utilisateur appuie sur F12
+                console.error("ERREUR CRITIQUE V16:", error);
+            }
+        }
+
+        // --- Attachement Sécurisé des Clicks ---
+        const spinButton = document.getElementById('spinBtn');
+        const copyButton = document.getElementById('copyBtn');
+        
+        if (spinButton) {
+            spinButton.addEventListener('click', startSequence);
+        }
+        if (copyButton) {
+            copyButton.addEventListener('click', copyChampionData);
+        }
+    });
+</script>
+
+</body>
+</html>
